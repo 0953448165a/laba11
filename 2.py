@@ -1,0 +1,26 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+df = pd.read_csv('comptagevelo20152.csv')
+print(df.head())
+print(df.info())
+print(df.describe())
+numeric_cols = df.select_dtypes(include='number')
+total_all = numeric_cols.sum().sum()
+print(total_all)
+total_per_path = numeric_cols.sum()
+print(total_per_path)
+df['Date'] = pd.to_datetime(df['Date'], dayfirst=True, errors='coerce')
+df['Month'] = df['Date'].dt.month
+paths = ['Berri1', 'Maisonneuve_2', 'Rachel / Papineau']
+grouped_by_month = df.groupby('Month')[paths].sum()
+popular_months = grouped_by_month.idxmax()
+print(popular_months)
+monthly_berri1 = df.groupby('Month')['Berri1'].sum()
+plt.figure(figsize=(8, 5))
+monthly_berri1.plot(kind='line', marker='o')
+plt.title('велолічильники по місяцях')
+plt.xlabel('Місяць')
+plt.ylabel('Кількість')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
